@@ -27,11 +27,22 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
       - name: Extract project
         run: |
           unzip -q KisanSewaKendra-Android-Project-Logo-Updated.zip -d android-project
+
+      - name: Fix Kotlin package name
+        run: |
+          FILE=$(find android-project/app/src/main/java -name MainActivity.kt -print -quit)
+          if [ -z "$FILE" ]; then
+            echo "MainActivity.kt not found"
+            exit 1
+          fi
+          sed -i '1s/^package in\./package `in`./' "$FILE"
+          head -n 1 "$FILE"
 
       - name: Fix Java and Kotlin targets
         run: |
