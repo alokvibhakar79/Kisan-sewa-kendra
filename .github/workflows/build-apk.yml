@@ -53,6 +53,7 @@ jobs:
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
+          import android.view.MotionEvent
           import android.view.View
           import android.webkit.WebChromeClient
           import android.webkit.WebResourceRequest
@@ -63,6 +64,7 @@ jobs:
           class MainActivity : Activity() {
 
               private lateinit var webView: WebView
+              private var blockMultiTouch = false
 
               private val storeUrl =
                   "https://kisan-sewa-kendraa.netlify.app/"
@@ -98,15 +100,34 @@ jobs:
                   webView.settings.apply {
                       javaScriptEnabled = true
                       domStorageEnabled = true
+
+                      // Zoom band
                       setSupportZoom(false)
                       builtInZoomControls = false
                       displayZoomControls = false
+
                       databaseEnabled = true
                       loadsImagesAutomatically = true
                       useWideViewPort = true
                       loadWithOverviewMode = true
                       javaScriptCanOpenWindowsAutomatically = true
                       setSupportMultipleWindows(false)
+                  }
+
+                  // Do ungli se zoom rokna
+                  webView.setOnTouchListener { _, event ->
+                      if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+                          blockMultiTouch = true
+                      }
+
+                      val consume = blockMultiTouch || event.pointerCount > 1
+
+                      if (event.actionMasked == MotionEvent.ACTION_UP ||
+                          event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                          blockMultiTouch = false
+                      }
+
+                      consume
                   }
 
                   webView.webChromeClient = WebChromeClient()
