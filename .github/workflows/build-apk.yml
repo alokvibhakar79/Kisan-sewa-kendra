@@ -87,6 +87,11 @@ jobs:
 
                   webView = WebView(this)
                   webView.setBackgroundColor(Color.WHITE)
+
+                  // Text selection band
+                  webView.isLongClickable = false
+                  webView.setOnLongClickListener { true }
+
                   webView.isVerticalScrollBarEnabled = true
                   webView.isHorizontalScrollBarEnabled = false
                   webView.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
@@ -283,13 +288,46 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Set App Name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(Path("android-project/app/src/main/res").glob("values*/strings.xml"))
+
+          if not files:
+              raise SystemExit("strings.xml not found")
+
+          for p in files:
+              s = p.read_text()
+
+              if re.search(r'<string name="app_name">.*?</string>', s):
+                  s = re.sub(
+                      r'<string name="app_name">.*?</string>',
+                      '<string name="app_name">Kisan Sewa Kendra</string>',
+                      s
+                  )
+              elif p.parent.name == "values":
+                  s = s.replace(
+                      "</resources>",
+                      '    <string name="app_name">Kisan Sewa Kendra</string>\n</resources>'
+                  )
+
+              p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
           cd android-project
           gradle assembleDebug
 
+      - name: Rename APK
+        run: |
+          cp android-project/app/build/outputs/apk/debug/app-debug.apk Kisan-Sewa-Kendra.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kisan-Sewa-Kendra-APK
-          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          name: Kisan-Sewa-Kendra
+          path: Kisan-Sewa-Kendra.apk
