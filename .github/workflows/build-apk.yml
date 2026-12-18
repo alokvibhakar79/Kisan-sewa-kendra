@@ -288,34 +288,42 @@ jobs:
           p.write_text(s)
           PY
 
+      
       - name: Set App Name
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          files = list(Path("android-project/app/src/main/res").glob("values*/strings.xml"))
+          files = list(Path("android-project/app/src/main").rglob("AndroidManifest.xml"))
 
           if not files:
-              raise SystemExit("strings.xml not found")
+              raise SystemExit("AndroidManifest.xml not found")
 
-          for p in files:
-              s = p.read_text()
+          p = files[0]
+          s = p.read_text()
 
-              if re.search(r'<string name="app_name">.*?</string>', s):
-                  s = re.sub(
-                      r'<string name="app_name">.*?</string>',
-                      '<string name="app_name">Kisan Sewa Kendra</string>',
-                      s
-                  )
-              elif p.parent.name == "values":
-                  s = s.replace(
-                      "</resources>",
-                      '    <string name="app_name">Kisan Sewa Kendra</string>\n</resources>'
-                  )
+          pattern = r'(<application\b[^>]*?)\s+android:label\s*=\s*"[^"]*"'
 
-              p.write_text(s)
+          if re.search(pattern, s):
+              s = re.sub(
+                  pattern,
+                  r'\1 android:label="Kisan Sewa Kendra"',
+                  s,
+                  count=1
+              )
+          else:
+              s = re.sub(
+                  r'<application\b',
+                  '<application android:label="Kisan Sewa Kendra"',
+                  s,
+                  count=1
+              )
+
+          p.write_text(s)
+          print("App name updated successfully")
           PY
+
 
       - name: Build APK
         run: |
