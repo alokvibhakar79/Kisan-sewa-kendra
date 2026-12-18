@@ -98,6 +98,9 @@ jobs:
                   webView.settings.apply {
                       javaScriptEnabled = true
                       domStorageEnabled = true
+                      setSupportZoom(false)
+                      builtInZoomControls = false
+                      displayZoomControls = false
                       databaseEnabled = true
                       loadsImagesAutomatically = true
                       useWideViewPort = true
