@@ -34,15 +34,235 @@ jobs:
         run: |
           unzip -q KisanSewaKendra-Android-Project-Logo-Updated.zip -d android-project
 
-      - name: Fix Kotlin package name
+      - name: Update MainActivity
         run: |
           FILE=$(find android-project/app/src/main/java -name MainActivity.kt -print -quit)
+
           if [ -z "$FILE" ]; then
             echo "MainActivity.kt not found"
             exit 1
           fi
-          sed -i '1s/^package in\./package `in`./' "$FILE"
-          head -n 1 "$FILE"
+
+          cat > "$FILE" <<'KOTLIN'
+          package `in`.kisansewakendra.app
+
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.content.Intent
+          import android.graphics.Color
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.view.View
+          import android.view.WindowInsets
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.Toast
+
+          class MainActivity : Activity() {
+
+              private lateinit var webView: WebView
+
+              private val storeUrl =
+                  "https://kisan-sewa-kendraa.netlify.app/"
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  window.statusBarColor = Color.WHITE
+                  window.navigationBarColor = Color.WHITE
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      window.decorView.systemUiVisibility =
+                          View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                          View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                  } else {
+                      window.decorView.systemUiVisibility =
+                          View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                  }
+
+                  webView = WebView(this)
+                  webView.setBackgroundColor(Color.WHITE)
+                  webView.isVerticalScrollBarEnabled = true
+                  webView.isHorizontalScrollBarEnabled = false
+                  webView.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+                  webView.isNestedScrollingEnabled = true
+
+                  setContentView(webView)
+
+                  applySystemBarInsets()
+
+                  webView.settings.apply {
+                      javaScriptEnabled = true
+                      domStorageEnabled = true
+                      databaseEnabled = true
+                      loadsImagesAutomatically = true
+                      useWideViewPort = true
+                      loadWithOverviewMode = true
+                      javaScriptCanOpenWindowsAutomatically = true
+                      setSupportMultipleWindows(false)
+                  }
+
+                  webView.webChromeClient = WebChromeClient()
+
+                  webView.webViewClient = object : WebViewClient() {
+
+                      override fun onPageFinished(
+                          view: WebView?,
+                          url: String?
+                      ) {
+                          super.onPageFinished(view, url)
+                          hideAllCategory()
+                      }
+
+                      override fun shouldOverrideUrlLoading(
+                          view: WebView?,
+                          request: WebResourceRequest?
+                      ): Boolean {
+                          val uri = request?.url ?: return false
+                          val scheme = uri.scheme.orEmpty()
+
+                          if (scheme == "http" || scheme == "https") {
+                              val host = uri.host.orEmpty()
+
+                              if (host == "kisan-sewa-kendraa.netlify.app") {
+                                  return false
+                              }
+                          }
+
+                          return openExternal(uri)
+                      }
+                  }
+
+                  if (savedInstanceState == null) {
+                      webView.loadUrl(storeUrl)
+                  } else {
+                      webView.restoreState(savedInstanceState)
+                  }
+              }
+
+              private fun applySystemBarInsets() {
+
+                  webView.setOnApplyWindowInsetsListener { view, insets ->
+
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+
+                          val bars = insets.getInsets(
+                              WindowInsets.Type.systemBars()
+                          )
+
+                          view.setPadding(
+                              bars.left,
+                              bars.top,
+                              bars.right,
+                              bars.bottom
+                          )
+
+                      } else {
+
+                          @Suppress("DEPRECATION")
+                          view.setPadding(
+                              insets.systemWindowInsetLeft,
+                              insets.systemWindowInsetTop,
+                              insets.systemWindowInsetRight,
+                              insets.systemWindowInsetBottom
+                          )
+                      }
+
+                      insets
+                  }
+
+                  webView.requestApplyInsets()
+              }
+
+              private fun hideAllCategory() {
+
+                  val script = """
+                      (function() {
+                        function hideSabhi() {
+                          var wrap = document.getElementById('categories');
+                          if (!wrap) return;
+
+                          var buttons = wrap.querySelectorAll('button');
+
+                          buttons.forEach(function(button) {
+                            var name = (button.textContent || '')
+                              .trim()
+                              .toLowerCase();
+
+                            if (name === 'sabhi') {
+                              button.style.display = 'none';
+                            }
+                          });
+                        }
+
+                        hideSabhi();
+
+                        if (!window.__kisanCategoryObserver) {
+                          var wrap = document.getElementById('categories');
+
+                          if (wrap) {
+                            window.__kisanCategoryObserver =
+                              new MutationObserver(hideSabhi);
+
+                            window.__kisanCategoryObserver.observe(wrap, {
+                              childList: true,
+                              subtree: true
+                            });
+                          }
+                        }
+                      })();
+                  """.trimIndent()
+
+                  webView.evaluateJavascript(script, null)
+              }
+
+              private fun openExternal(uri: Uri): Boolean {
+                  return try {
+                      startActivity(
+                          Intent(Intent.ACTION_VIEW, uri)
+                      )
+                      true
+                  } catch (_: Exception) {
+                      Toast.makeText(
+                          this,
+                          "Link open nahi ho saka.",
+                          Toast.LENGTH_SHORT
+                      ).show()
+                      true
+                  }
+              }
+
+              @Deprecated("Deprecated in Android API")
+              override fun onBackPressed() {
+                  if (::webView.isInitialized && webView.canGoBack()) {
+                      webView.goBack()
+                  } else {
+                      super.onBackPressed()
+                  }
+              }
+
+              override fun onSaveInstanceState(outState: Bundle) {
+                  super.onSaveInstanceState(outState)
+
+                  if (::webView.isInitialized) {
+                      webView.saveState(outState)
+                  }
+              }
+
+              override fun onDestroy() {
+                  if (::webView.isInitialized) {
+                      webView.stopLoading()
+                      webView.destroy()
+                  }
+
+                  super.onDestroy()
+              }
+          }
+          KOTLIN
 
       - name: Fix Java and Kotlin targets
         run: |
@@ -64,7 +284,14 @@ jobs:
           '''
 
           if "targetCompatibility = JavaVersion.VERSION_17" not in s:
-              s = s.replace("    defaultConfig {", fix + "\n    defaultConfig {", 1)
+              if "    defaultConfig {" not in s:
+                  raise SystemExit("defaultConfig block not found")
+
+              s = s.replace(
+                  "    defaultConfig {",
+                  fix + "\n    defaultConfig {",
+                  1
+              )
 
           p.write_text(s)
           PY
