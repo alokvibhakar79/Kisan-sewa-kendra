@@ -1,0 +1,10 @@
+{
+  "name": "Kisan Sewa Kendra",
+  "short_name": "Kisan Sewa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f9f6",
+  "theme_color": "#167a37",
+  "lang": "hi"
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#167a37">
+<meta name="description" content="Kisan Sewa Kendra agriculture store">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kisan Sewa Kendra</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#167a37;--g2:#0d5d2a;--pale:#edf7ef;--ink:#19251c;--muted:#647067;--line:#e3ebe4;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f6f9f6;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,var(--g2),#24a34a);color:#fff;padding:18px 15px 20px}
+.wrap{max-width:1050px;margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:clamp(21px,5vw,30px);font-weight:850;letter-spacing:-.4px}.sub{font-size:13px;opacity:.9;margin-top:3px}
+.app-download{display:block;width:100%;max-width:360px;margin:13px auto 0;text-align:center;text-decoration:none;border:0;border-radius:11px;background:#fff;color:#126b30;padding:12px 16px;font-weight:850;font-size:15px;box-shadow:0 2px 7px #092d1426}.app-download.bottom{margin:0 auto 14px;background:#167a37;color:#fff}
+.subline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.app-download-inline{display:inline-flex;align-items:center;gap:3px;color:#fff;text-decoration:none;font-size:12px;font-weight:800;padding:3px 7px;border:1px solid #ffffff80;border-radius:7px;white-space:nowrap}.app-download-inline:active{opacity:.8}
+.cartjump{border:0;border-radius:999px;background:#fff;color:var(--g2);padding:10px 13px;font-weight:800;white-space:nowrap}
+.search{display:flex;margin-top:16px}.search input{width:100%;border:0;border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+main{padding:16px 13px 35px}.banner{background:#e9f5eb;border:1px solid #cfe5d2;border-radius:13px;padding:12px 14px;font-size:14px}
+h2{font-size:19px;margin:21px 0 11px}.cats{display:flex;gap:8px;overflow:auto;padding:1px 0 7px}
+.cat{border:1px solid #d7e4d8;background:#fff;border-radius:999px;padding:8px 13px;white-space:nowrap;font:inherit;font-size:14px}
+.cat.active{background:var(--g);border-color:var(--g);color:white}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px} .pagination{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:16px 0 8px}.pagination button{border:1px solid #1c9d49;background:#fff;color:#176b35;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600}.pagination button:disabled{opacity:.45;cursor:not-allowed}.pagination .page-info{font-size:13px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0;box-shadow:0 2px 7px #183c1b0a}
+.emoji{height:65px;background:var(--pale);border-radius:10px;display:grid;place-items:center;font-size:38px;overflow:hidden}.emoji img{width:100%;height:100%;object-fit:contain}
+.name{font-weight:750;margin-top:9px;font-size:15px}.unit{font-size:12px;color:var(--muted);margin-top:2px}.fixed-price{font-size:13px;font-weight:800;color:var(--g2);background:var(--pale);border-radius:8px;padding:7px 8px;margin-top:7px}.price{font-weight:850;font-size:17px;margin-top:7px}
+.add{border:1px solid var(--g);color:var(--g);background:#fff;border-radius:9px;padding:8px 10px;font-weight:800;width:100%;margin-top:9px}
+.add:active{background:var(--pale)}.card .field{font-size:14px}.card label{font-size:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:20px}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+.cartline{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf1ed}
+.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid #d6e1d7;background:#fff;border-radius:7px;padding:4px 9px;font-size:17px}
+.sum{display:flex;justify-content:space-between;align-items:center;padding-top:13px;font-weight:800;font-size:18px}
+label{font-size:14px;font-weight:650}.field{display:block;width:100%;padding:11px 12px;border:1px solid #d6e0d7;border-radius:10px;font:inherit;margin:6px 0 12px;background:#fff}
+.paychoice{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;font-weight:650}
+.paychoice input{accent-color:var(--g);width:18px;height:18px}
+.upibox{display:none;background:#f0f8f1;border:1px solid #cfe5d2;border-radius:12px;padding:12px;margin:10px 0}
+.upiid{font-weight:850;font-size:16px;word-break:break-all}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.primary{width:100%;border:0;border-radius:11px;background:#1c9d49;color:#fff;padding:13px;font-size:16px;font-weight:850;margin-top:10px}
+.secondary{width:100%;border:1px solid var(--g);border-radius:10px;background:white;color:var(--g);padding:10px;font-weight:750;margin-top:9px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.admin-toggle{display:inline-block;margin-top:10px;color:var(--g);font-weight:700;text-decoration:underline;background:none;border:0;padding:8px}.adminbox{display:none;text-align:left;max-width:650px;margin:15px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px}.adminbox input,.adminbox select{width:100%;padding:10px;border:1px solid #d6e0d7;border-radius:9px;margin:5px 0 10px}.adminbox button{padding:9px 12px;border-radius:8px;border:1px solid var(--g);background:#fff;color:var(--g);font-weight:700;margin:4px}.adminbox .primary{background:#1c9d49;color:#fff}.adminrow{border-bottom:1px solid var(--line);padding:9px 0}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){main{padding-top:22px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:850px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="head"><div><div class="logo">🌾 Kisan Sewa Kendra</div><div class="subline"><span class="sub">Aapka apna krishi seva kendra</span><a class="app-download-inline" href="https://github.com/alokvibhakar79/Kisan-sewa-kendra/releases/download/v1.0/Kisan-Sewa-Kendra.apk" target="_blank" rel="noopener" aria-label="Download App">⬇️ Download App</a></div></div><button class="cartjump" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">🛒 Cart <span id="cartCount">0</span></button></div>
+ <div class="search"><input id="search" type="search" placeholder="Beej, khaad ya product search karein..." aria-label="Search products"></div>
+</div></header>
+<main class="wrap">
+ <div class="banner">📦 Beej, khaad aur krishi utpaad chuniye. Delivery details bhariye aur order WhatsApp par bhejiye.</div>
+ <h2>Category</h2><div class="cats" id="categories"></div>
+ <div class="head" style="margin-top:13px"><h2 style="margin:8px 0">Krishi Utpaad</h2><span class="hint" id="resultCount"></span></div>
+ <div class="products" id="products"></div>
+  <div id="pagination" class="pagination" aria-label="Product pages"></div>
+ <section class="panel" id="cart">
+  <h2 style="margin:0 0 8px">🛒 Aapka Cart</h2>
+  <div id="cartItems" class="empty">Cart abhi khaali hai. Upar se krishi utpaad add karein.</div>
+  <div class="sum"><span>Total</span><span id="grandTotal">₹0</span></div>
+  <hr>
+  <h2 style="margin:0 0 12px">Delivery Details</h2>
+  <label for="custName">Aapka naam</label><input class="field" id="custName" placeholder="Naam">
+  <label for="custMobile">Mobile number (10 digits)</label><input class="field" id="custMobile" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10 digit mobile number" autocomplete="tel" required>
+  <label for="custAddress">Poora address</label><textarea class="field" id="custAddress" rows="3" placeholder="House no., gali, mohalla, city"></textarea>
+  <label>Payment ka tareeka</label>
+  <label class="paychoice"><input type="radio" name="payment" value="COD" checked> Cash on Delivery</label>
+  <label class="paychoice"><input type="radio" name="payment" value="UPI"> UPI Payment</label>
+  <div class="upibox" id="upiBox">
+   <div><b>Apne UPI app se payment karein</b></div>
+   <div class="upiid">alok.vibhakar@ptyes</div>
+   <button class="secondary" type="button" onclick="openUpi()">UPI App kholein / Pay karein</button>
+   <label for="proof" style="display:block;margin-top:13px">Payment screenshot upload karein</label>
+   <input class="field" id="proof" type="file" accept="image/*" disabled>
+   <div class="hint" id="proofHint">UPI select karne par screenshot upload enable hoga.</div>
+   <p class="hint">Zaroori: Screenshot sirf payment ka dawa hai, payment confirmation nahi. Dukandaar apne bank/UPI app me paisa check karke hi payment successful maanega.</p>
+  </div>
+  <label for="note">Extra instruction (optional)</label><input class="field" id="note" placeholder="Jaise delivery ka samay">
+  <button class="primary" onclick="placeOrder()">WhatsApp par Order bhejein ↗</button>
+  <p class="hint">UPI order ke saath screenshot WhatsApp share sheet se attach karne ki koshish hogi. Agar phone support na kare to WhatsApp chat me screenshot manually attach karein.</p>
+ </section>
+</main>
+<footer>Kisan Sewa Kendra<br>Agriculture Store<br><a class="app-download bottom" href="https://github.com/alokvibhakar79/Kisan-sewa-kendra/releases/download/v1.0/Kisan-Sewa-Kendra.apk" target="_blank" rel="noopener">⬇️ Download App</a><button class="admin-toggle" onclick="toggleAdmin()">Admin Login</button>
+<section class="adminbox" id="adminBox"><h2>🔐 Admin Panel</h2><div id="adminLogin"><label>Email</label><input id="adminEmail" type="email" autocomplete="username"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"><button class="primary" onclick="adminSignIn()">Login</button></div><div id="adminTools" style="display:none"><p id="adminStatus" class="hint">Admin login successful</p><h3>नया / अपडेट Product</h3><input id="editId" type="hidden" value=""><label>नाम</label><input id="pName" placeholder="जैसे गेहूँ"><label>Category</label><select id="pCategory"></select><label>बेचने का तरीका</label><select id="pSaleType" onchange="updateAdminSaleFields()"><option value="weight">वजन के हिसाब से (₹ प्रति kg)</option><option value="liquid">लिक्विड (₹ प्रति litre)</option><option value="pack">फिक्स पैकेट (जैसे 100 gm)</option></select><label id="priceLabel">Price प्रति kg (₹)</label><input id="pPrice" type="number" min="0" step="0.01"><div id="packFields" style="display:none"><label>पैकेट का वजन / मात्रा</label><input id="pPackSize" type="number" min="0.001" step="0.001" value="100"><label>पैकेट की इकाई</label><select id="pPackUnit"><option value="gm">gm</option><option value="ml">ml</option><option value="kg">kg</option><option value="litre">litre</option></select><p class="hint">यह कीमत एक पूरे पैकेट की होगी। ग्राहक पैकेट की संख्या चुनेगा।</p></div><label id="unitLabel">इकाई</label><input id="pUnit" value="kg"><label>Minimum quantity</label><input id="pMin" type="number" min="0.001" step="0.001" value="0.001"><label>Image URL (optional)</label><input id="pImage" type="url" placeholder="https://..."><button class="primary" onclick="saveProduct()">Save Product</button><h3>Products</h3><div id="adminProductList"></div><hr><h3>नई Category</h3><input id="newCat" placeholder="Category का नाम"><button onclick="saveCategory()">Add Category</button><button onclick="adminSignOut()">Logout</button></div><p class="hint">Admin access केवल निर्धारित User ID के लिए है।</p></section></footer>
+<script>
+const WHATSAPP="917800797010";
+const UPI="alok.vibhakar@ptyes";
+let categories=[];
+let products=[];
+let selectedCategory="Sabhi",cart={};
+let currentPage=1;
+const ITEMS_PER_PAGE=10;
+const money=n=>"₹"+(Math.round((n+Number.EPSILON)*100)/100).toFixed(2).replace(/\.00$/,""),$=id=>document.getElementById(id);
+function fallbackIcon(p){
+ const t=p.sale_type||"weight",n=(p.name||"").toLowerCase(),c=(p.cat||"").toLowerCase();
+ if(t==="pack")return "📦"; if(t==="liquid")return "🧴";
+ if(n.includes("गेह")||n.includes("wheat"))return "🌾";
+ if(n.includes("धनिया"))return "🌿";if(n.includes("पालक"))return "🥬";if(n.includes("सरसों"))return "🌱";if(n.includes("मटर"))return "🫛";
+ if(c.includes("बीज")||c.includes("seed"))return "🌱";
+ if(c.includes("खाद")||c.includes("उर्वरक")||n.includes("यूरिया")||n.includes("npk")||n.includes("पोटाश"))return "🧺";
+ if(c.includes("कीटनाशक")||c.includes("खरपतवार"))return "🧴";
+ if(c.includes("पोषण")||c.includes("टॉनिक"))return "🌿";return "🌱";
+}
+function productVisual(p){const icon=fallbackIcon(p);return p.image_url?`<img src="${String(p.image_url).replace(/\"/g,"&quot;")}" alt="Product image" onerror="this.replaceWith(document.createTextNode('${icon}'))">`:icon;}
+function renderCategories(){const cats=["Sabhi",...categories.filter(c=>String(c).toLowerCase()!=="sabhi")];$("categories").innerHTML=cats.map(c=>`<button class="cat ${c===selectedCategory?"active":""}" type="button" data-cat="${c}">${c==="Sabhi"?"सभी":c}</button>`).join("");$("categories").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.cat;currentPage=1;renderCategories();renderProducts()}));}
+function formatMinimum(p){const min=Number(p.minKg)||0;if(p.sale_type==="liquid"){if(min>0&&min<1){const ml=min*1000;return `${Number.isInteger(ml)?ml:Number(ml.toFixed(3))} ml`;}return `${Number.isInteger(min)?min:Number(min.toFixed(3))} litre`;}if(min>0&&min<1){const gm=min*1000;return `${Number.isInteger(gm)?gm:Number(gm.toFixed(3))} gm`;}return `${Number.isInteger(min)?min:Number(min.toFixed(3))} kg`; }
+function renderProducts(){
+ const q=$("search").value.trim().toLocaleLowerCase(),list=products.filter(p=>(selectedCategory==="Sabhi"||!selectedCategory||p.cat===selectedCategory)&&(`${p.name} ${p.unit} ${p.cat}`).toLocaleLowerCase().includes(q));
+ const totalPages=Math.max(1,Math.ceil(list.length/ITEMS_PER_PAGE));currentPage=Math.min(Math.max(1,currentPage),totalPages);const start=(currentPage-1)*ITEMS_PER_PAGE;const pageProducts=list.slice(start,start+ITEMS_PER_PAGE);
+ const emptyCats=categories.filter(c=>selectedCategory===c).filter(c=>!products.some(p=>p.cat===c));$("resultCount").textContent=list.length+" items · Page "+currentPage+"/"+totalPages;
+ let html=pageProducts.map(p=>{const t=p.sale_type||"weight",pack=t==="pack",liquid=t==="liquid",priceText=pack?`${money(p.price)} प्रति पैकेट (${p.pack_size||100} ${p.pack_unit||"gm"})`:liquid?`${money(p.price)} प्रति litre`:`${money(p.price)} प्रति kg`,opts=liquid?'<option value="litre">litre</option><option value="ml">ml</option>':'<option value="kg">kg</option><option value="gm">gm</option>',min=t==="weight"?(p.minKg||0):0.001;
+ return `<article class="card"><div class="emoji">${productVisual(p)}</div><div class="name">${p.name}</div><div class="unit">${pack?`फिक्स पैकेट: ${p.pack_size||100} ${p.pack_unit||"gm"}`:"मात्रा चुनें:"}</div><div class="fixed-price">Price: ${priceText}</div>${pack?`<label class="unit" for="qty-${p.id}">पैकेट की संख्या</label><input class="field" id="qty-${p.id}" type="number" min="1" step="1" value="1" style="margin:4px 0 7px;padding:9px">`:`<div class="unit" style="margin-top:7px"><label for="unit-${p.id}">इकाई चुनें</label></div><select class="field" id="unit-${p.id}" style="margin:4px 0 7px;padding:8px">${opts}</select><label class="unit" for="qty-${p.id}">मात्रा</label><input class="field" id="qty-${p.id}" type="number" min="${min}" step="${liquid?0.01:0.001}" value="1" style="margin:4px 0 7px;padding:9px">`}<div class="price" id="price-${p.id}">${money(p.price)}</div><button class="add" type="button" data-add="${p.id}">+ Cart में जोड़ें</button></article>`;}).join("");
+ if(emptyCats.length)html+=emptyCats.map(c=>`<div class="empty" style="grid-column:1/-1;border:1px dashed #cbdacb;border-radius:12px;padding:14px">${c}<br><span class="hint">इस कैटेगरी में सामान जल्द जोड़ा जाएगा।</span></div>`).join("");$("products").innerHTML=html||'<div class="empty">इस search में item नहीं मिला.</div>';
+ const pagination=$("pagination");pagination.innerHTML=list.length>ITEMS_PER_PAGE?`<button type="button" id="prevPage" ${currentPage===1?"disabled":""}>← Previous</button><span class="page-info">Page ${currentPage} of ${totalPages}</span><button type="button" id="nextPage" ${currentPage===totalPages?"disabled":""}>Next →</button>`:"";const prev=$("prevPage"),next=$("nextPage");if(prev)prev.addEventListener("click",()=>{currentPage--;renderProducts();});if(next)next.addEventListener("click",()=>{currentPage++;renderProducts();});
+ pageProducts.forEach(p=>{const qty=$("qty-"+p.id),price=$("price-"+p.id),t=p.sale_type||"weight",unit=$("unit-"+p.id);function calc(){const n=Number(qty.value)||0;if(t==="pack")return p.price*n;const factor=t==="liquid"?(unit.value==="ml"?0.001:1):(unit.value==="gm"?0.001:1);return p.price*n*factor;}function update(){price.textContent=money(calc());}if(unit)unit.addEventListener("change",update);qty.addEventListener("input",update);
+ $("products").querySelector(`[data-add="${p.id}"]`).addEventListener("click",()=>{const n=Number(qty.value);if(!Number.isFinite(n)||n<=0||(t==="pack"&&!Number.isInteger(n))){alert(t==="pack"?"पैकेट की पूरी संख्या लिखें।":"सही मात्रा भरें।");qty.focus();return;}const factor=t==="liquid"?(unit.value==="ml"?0.001:1):(unit.value==="gm"?0.001:1);const base=t==="pack"?n:n*factor;if((t==="weight"||t==="liquid")&&p.minKg>0&&base+1e-9<p.minKg){alert(`${p.name} की न्यूनतम मात्रा ${formatMinimum(p)} है।`);qty.focus();return;}cart[p.id]=(cart[p.id]||0)+base;renderCart();});
+ });
+}
+function cartQtyText(p,q){if(p.sale_type==="pack")return `${q} पैकेट (${p.pack_size||100} ${p.pack_unit||"gm"} प्रति पैकेट)`;const u=p.sale_type==="liquid"?"litre":"kg",sm=p.sale_type==="liquid"?"ml":"gm";return q>=1?`${Number.isInteger(q)?q:Number(q.toFixed(3))} ${u}`:`${Number((q*1000).toFixed(3))} ${sm}`;}
+function lineAmount(p,q){return p.price*q;}
+function renderCart(){const rows=Object.entries(cart).filter(([,q])=>q>0),total=rows.reduce((s,[id,q])=>s+lineAmount(products.find(p=>p.id===Number(id)),q),0);$("cartCount").textContent=rows.length;$("grandTotal").textContent=money(total);
+ $("cartItems").innerHTML=rows.length?rows.map(([id,q])=>{const p=products.find(x=>x.id===Number(id)),label=cartQtyText(p,q),rate=p.sale_type==="pack"?`${money(p.price)}/पैकेट`:p.sale_type==="liquid"?`${money(p.price)}/litre`:`${money(p.price)}/kg`;return `<div class="cartline"><div><b>${p.name}</b><div class="hint">${label} · ${rate}</div></div><div class="qty"><button type="button" data-dec="${id}">−</button><b>${q}</b><button type="button" data-inc="${id}">+</button></div><b>${money(lineAmount(p,q))}</b></div>`;}).join(""):'<div class="empty">Cart abhi khaali hai. Upar se krishi utpaad add karein.</div>';
+ $("cartItems").querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>changeQty(Number(b.dataset.dec),-1)));$("cartItems").querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>changeQty(Number(b.dataset.inc),1)));}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();}
+function totalAmount(){return Object.entries(cart).reduce((s,[id,q])=>s+lineAmount(products.find(p=>p.id===Number(id)),q),0)}
+function openUpi(){const amount=totalAmount();if(!amount){alert("Pehle cart me item add karein.");return;}const uri=`upi://pay?pa=${encodeURIComponent(UPI)}&pn=${encodeURIComponent("Kisan Sewa Kendra")}&am=${amount}&cu=INR&tn=${encodeURIComponent("Agriculture order")}`;window.location.href=uri;}
+$("search").addEventListener("input",()=>{currentPage=1;renderProducts()});renderCategories();renderProducts();renderCart();
+document.querySelectorAll('input[name="payment"]').forEach(r=>r.addEventListener("change",()=>{let upi=document.querySelector('input[name="payment"]:checked').value==="UPI";$("upiBox").style.display=upi?"block":"none";$("proof").disabled=!upi;$("proofHint").textContent=upi?"Payment ke baad screenshot select karein.":"UPI select karne par screenshot upload enable hoga."}));
+$("proof").addEventListener("change",()=>{$("proofHint").textContent=$("proof").files[0]?"Selected: "+$("proof").files[0].name:"Abhi screenshot select nahi kiya."});
+async function placeOrder(){
+ const rows=Object.entries(cart);if(!rows.length){alert("Pehle cart me samaan add karein.");return}
+ const name=$("custName").value.trim(),mobile=$("custMobile").value.trim(),address=$("custAddress").value.trim(),note=$("note").value.trim();
+ const method=document.querySelector('input[name="payment"]:checked').value,proof=$("proof").files[0];
+ if(!name||!mobile||!address){alert("Naam, mobile aur poora address bhariye.");return}
+ if(!/^[0-9]{10}$/.test(mobile)){alert("Mobile number bilkul 10 digits ka hona chahiye. Kripya sahi number bhariye.");$("custMobile").focus();return}
+ if(method==="UPI"&&!proof){alert("UPI payment choose kiya hai. Payment screenshot upload karein.");return}
+ let total=0;const lines=rows.map(([id,q])=>{const p=products.find(x=>x.id===Number(id)),sub=lineAmount(p,q);total+=sub;return `• ${p.name} × ${cartQtyText(p,q)} = ${money(sub)}`});
+ const status=method==="UPI"?"UPI screenshot received — PAYMENT VERIFICATION PENDING (PAID NAHI)":"Cash on Delivery";
+ const msg=`Namaste Kisan Sewa Kendra! Mera order:\n\n${lines.join("\n")}\n\nTotal: ${money(total)}\nPayment method: ${method==="UPI"?"UPI":"Cash on Delivery"}\nPayment status: ${status}\n${method==="UPI"?"UPI ID: "+UPI+"\nKripya apne bank/UPI app me payment verify karein. Screenshot customer attach/share karega.":""}\n\nName: ${name}\nMobile: ${mobile}\nAddress: ${address}${note?"\nNote: "+note:""}`;
+ const waUrl=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+ if(method==="UPI"){
+   if(navigator.canShare&&navigator.share){try{await navigator.share({title:"Kisan Sewa Kendra Order",text:msg,files:[proof]});return}catch(e){if(e.name==="AbortError")return}}
+   alert("Aapka WhatsApp message khul raha hai. Chat me Attach > Gallery se payment screenshot bhi bhej dein.");
+ }
+ window.open(waUrl,"_blank");
+}
+$("search").addEventListener("input",()=>{currentPage=1;renderProducts()});
+renderCategories();renderProducts();renderCart();
+
+// Supabase connection: browser-safe publishable key; database RLS protects writes.
+const SUPABASE_URL="https://gfcsfxisdvbotxceomab.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_cDXx0GDFoWzZVYqDO-kBpg_PclOK3rY";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let dbCategories=[];
+async function loadStoreData(){try{const [cr,pr]=await Promise.all([sb.from("categories").select("*").order("id"),sb.from("products").select("*").order("id")]);if(cr.error)throw cr.error;if(pr.error)throw pr.error;dbCategories=cr.data||[];categories=dbCategories.map(c=>c.name);products=(pr.data||[]).map(x=>({id:x.id,name:x.name,price:Number(x.price),unit:x.unit||"kg",sale_type:x.sale_type||"weight",pack_size:Number(x.pack_size)||100,pack_unit:x.pack_unit||"gm",cat:(dbCategories.find(c=>c.id===x.category_id)||{}).name||"",minKg:x.name==="गेहूँ"?1:Number(x.min_quantity)||0,image_url:x.image_url}));selectedCategory="Sabhi";currentPage=1;renderCategories();renderProducts();renderCart();}catch(e){console.error("Supabase load error",e);$("resultCount").textContent="डेटा लोड नहीं हुआ";}}
+function toggleAdmin(){const b=$("adminBox");b.style.display=b.style.display==="block"?"none":"block";}
+function fillCategorySelect(){$("pCategory").innerHTML=dbCategories.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");}
+function updateAdminSaleFields(){const t=$("pSaleType").value,pack=t==="pack";$("priceLabel").textContent=pack?"Price प्रति पैकेट (₹)":t==="liquid"?"Price प्रति litre (₹)":"Price प्रति kg (₹)";$("packFields").style.display=pack?"block":"none";$("unitLabel").style.display=pack?"none":"block";$("pUnit").style.display=pack?"none":"block";if(t==="liquid")$("pUnit").value="litre";else if(t==="weight")$("pUnit").value="kg";}
+async function adminSignIn(){const email=$("adminEmail").value.trim(),password=$("adminPassword").value;const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){alert("Login nahi hua: "+error.message);return;}if(data.user.id!=="50ce94f9-23de-4179-bc18-6e80c790e8f3"){await sb.auth.signOut();alert("Is account ko Admin permission nahi hai.");return;}$("adminLogin").style.display="none";$("adminTools").style.display="block";fillCategorySelect();updateAdminSaleFields();await renderAdminProducts();}
+async function adminSignOut(){await sb.auth.signOut();$("adminLogin").style.display="block";$("adminTools").style.display="none";}
+async function saveProduct(){const id=$("editId").value,t=$("pSaleType").value,row={name:$("pName").value.trim(),category_id:Number($("pCategory").value),price:Number($("pPrice").value),unit:t==="liquid"?"litre":t==="pack"?"pack":"kg",sale_type:t,min_quantity:Number($("pMin").value)||0.001,image_url:$("pImage").value.trim()||null,pack_size:t==="pack"?Number($("pPackSize").value)||100:null,pack_unit:t==="pack"?$("pPackUnit").value:null};if(!row.name||!row.category_id||!Number.isFinite(row.price)||row.price<=0||(t==="pack"&&(!row.pack_size||row.pack_size<=0))){alert("Naam, category aur sahi price/pack size bhariye.");return;}const q=id?sb.from("products").update(row).eq("id",Number(id)):sb.from("products").insert(row);const {error}=await q;if(error){alert("Save error: "+error.message+"\nSupabase me diya gaya SQL pehle chalayein.");return;}alert("Product save ho gaya.");$("editId").value="";$("pName").value="";$("pPrice").value="";$("pImage").value="";$("pPackSize").value="100";$("pSaleType").value="weight";updateAdminSaleFields();await loadStoreData();await renderAdminProducts();}
+async function renderAdminProducts(){const {data,error}=await sb.from("products").select("*").order("id");if(error){$("adminProductList").textContent=error.message;return;}$("adminProductList").innerHTML=(data||[]).map(p=>{const t=p.sale_type||"weight",label=t==="pack"?`₹${p.price}/पैकेट (${p.pack_size||100} ${p.pack_unit||"gm"})`:t==="liquid"?`₹${p.price}/litre`:`₹${p.price}/kg`;return `<div class="adminrow"><b>${p.name}</b> · ${label} <button onclick="editProduct(${p.id})">Edit</button><button onclick="deleteProduct(${p.id})">Delete</button></div>`;}).join("")||"No products";window.adminRows=data||[];}
+function editProduct(id){const p=window.adminRows.find(x=>x.id===id);if(!p)return;$("editId").value=p.id;$("pName").value=p.name;$("pCategory").value=p.category_id;$("pPrice").value=p.price;$("pSaleType").value=p.sale_type||"weight";$("pPackSize").value=p.pack_size||100;$("pPackUnit").value=p.pack_unit||"gm";$("pUnit").value=p.unit||"kg";$("pMin").value=p.min_quantity||0.001;$("pImage").value=p.image_url||"";updateAdminSaleFields();}
+async function deleteProduct(id){if(!confirm('Is product ko delete karein?'))return;const {error}=await sb.from('products').delete().eq('id',id);if(error){alert(error.message);return;}await loadStoreData();await renderAdminProducts();}
+async function saveCategory(){const name=$('newCat').value.trim();if(!name){alert('Category ka naam likhein.');return;}const slug='cat-'+Date.now();const {error}=await sb.from('categories').insert({name,slug});if(error){alert(error.message);return;} $('newCat').value='';await loadStoreData();fillCategorySelect();alert('Category add ho gayi.');}
+updateAdminSaleFields();
+loadStoreData();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+if (/;\s*wv\)/i.test(navigator.userAgent) || /KisanSewaKendraApp/i.test(navigator.userAgent)) { document.querySelectorAll('.app-download,.app-download-inline').forEach(el=>el.remove()); }
+</script>
+</body></html>
