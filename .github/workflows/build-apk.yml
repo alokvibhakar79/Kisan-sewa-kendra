@@ -54,7 +54,6 @@ jobs:
           import android.os.Build
           import android.os.Bundle
           import android.view.View
-          import android.view.WindowInsets
           import android.webkit.WebChromeClient
           import android.webkit.WebResourceRequest
           import android.webkit.WebView
@@ -89,11 +88,12 @@ jobs:
                   webView.isVerticalScrollBarEnabled = true
                   webView.isHorizontalScrollBarEnabled = false
                   webView.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-                  webView.isNestedScrollingEnabled = true
+
+                  // Bottom me 80px extra khaali jagah
+                  webView.setPadding(0, 0, 0, 80)
+                  webView.clipToPadding = true
 
                   setContentView(webView)
-
-                  applySystemBarInsets()
 
                   webView.settings.apply {
                       javaScriptEnabled = true
@@ -126,9 +126,7 @@ jobs:
                           val scheme = uri.scheme.orEmpty()
 
                           if (scheme == "http" || scheme == "https") {
-                              val host = uri.host.orEmpty()
-
-                              if (host == "kisan-sewa-kendraa.netlify.app") {
+                              if (uri.host == "kisan-sewa-kendraa.netlify.app") {
                                   return false
                               }
                           }
@@ -144,42 +142,7 @@ jobs:
                   }
               }
 
-              private fun applySystemBarInsets() {
-
-                  webView.setOnApplyWindowInsetsListener { view, insets ->
-
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-
-                          val bars = insets.getInsets(
-                              WindowInsets.Type.systemBars()
-                          )
-
-                          view.setPadding(
-                              bars.left,
-                              bars.top,
-                              bars.right,
-                              bars.bottom
-                          )
-
-                      } else {
-
-                          @Suppress("DEPRECATION")
-                          view.setPadding(
-                              insets.systemWindowInsetLeft,
-                              insets.systemWindowInsetTop,
-                              insets.systemWindowInsetRight,
-                              insets.systemWindowInsetBottom
-                          )
-                      }
-
-                      insets
-                  }
-
-                  webView.requestApplyInsets()
-              }
-
               private fun hideAllCategory() {
-
                   val script = """
                       (function() {
                         function hideSabhi() {
@@ -222,9 +185,7 @@ jobs:
 
               private fun openExternal(uri: Uri): Boolean {
                   return try {
-                      startActivity(
-                          Intent(Intent.ACTION_VIEW, uri)
-                      )
+                      startActivity(Intent(Intent.ACTION_VIEW, uri))
                       true
                   } catch (_: Exception) {
                       Toast.makeText(
@@ -264,13 +225,15 @@ jobs:
           }
           KOTLIN
 
-      - name: Fix Java and Kotlin targets
+      - name: Fix Android settings
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
           p = Path("android-project/app/build.gradle.kts")
           s = p.read_text()
+
+          s = s.replace("targetSdk = 35", "targetSdk = 34")
 
           fix = '''
               compileOptions {
