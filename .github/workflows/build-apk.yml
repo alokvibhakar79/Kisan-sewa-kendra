@@ -149,7 +149,7 @@ jobs:
                       ) {
                           super.onPageFinished(view, url)
                           hideAllCategory()
-                          installAdminPopup()
+                          installAppChanges()
                       }
 
                       override fun shouldOverrideUrlLoading(
@@ -217,16 +217,50 @@ jobs:
                   webView.evaluateJavascript(script, null)
               }
 
-              private fun installAdminPopup() {
+              private fun installAppChanges() {
                   val script = """
                       (function() {
-                        if (window.__kisanAdminPopupInstalled) return;
+
+                        if (window.__kisanAppChangesInstalled) return;
 
                         var admin = document.getElementById('adminBox');
-                        if (!admin) return;
+                        var footer = document.querySelector('footer');
 
-                        window.__kisanAdminPopupInstalled = true;
+                        if (!admin || !footer) return;
 
+                        window.__kisanAppChangesInstalled = true;
+
+                        // UPI ID ko app screen par hide karna
+                        document.querySelectorAll('.upiid').forEach(function(el) {
+                          el.style.display = 'none';
+                        });
+
+                        // Footer ke Admin Login button ko hide karna
+                        var oldButton = footer.querySelector('.admin-toggle');
+
+                        if (oldButton) {
+                          oldButton.style.display = 'none';
+                        }
+
+                        // Footer mein naam ke dono taraf green dots
+                        var walker = document.createTreeWalker(
+                          footer,
+                          NodeFilter.SHOW_TEXT
+                        );
+
+                        var nameNode = null;
+                        var node;
+
+                        while (node = walker.nextNode()) {
+                          if (node.nodeValue.includes('Kisan Sewa Kendra')) {
+                            nameNode = node;
+                            break;
+                          }
+                        }
+
+                        var openPopup = null;
+
+                        // Popup background
                         var overlay = document.createElement('div');
                         overlay.id = 'kisanAdminOverlay';
 
@@ -235,14 +269,18 @@ jobs:
                           'z-index:2147483000;background:rgba(0,0,0,.65);' +
                           'padding:12px;align-items:center;justify-content:center;';
 
+                        // Popup box
                         var modal = document.createElement('div');
+
                         modal.style.cssText =
                           'width:100%;max-width:650px;max-height:90vh;' +
                           'display:flex;flex-direction:column;background:#fff;' +
                           'border-radius:16px;overflow:hidden;' +
                           'box-shadow:0 8px 35px rgba(0,0,0,.3);';
 
+                        // Popup header
                         var header = document.createElement('div');
+
                         header.style.cssText =
                           'flex-shrink:0;display:flex;align-items:center;' +
                           'justify-content:space-between;padding:12px 15px;' +
@@ -255,15 +293,20 @@ jobs:
                         var close = document.createElement('button');
                         close.type = 'button';
                         close.textContent = '✕';
+
                         close.style.cssText =
                           'border:0;background:transparent;color:white;' +
                           'font-size:25px;padding:3px 8px;';
 
+                        // Scrollable popup content
                         var content = document.createElement('div');
+
                         content.id = 'kisanAdminPopupContent';
+
                         content.style.cssText =
                           'overflow-y:auto;overflow-x:hidden;' +
                           '-webkit-overflow-scrolling:touch;' +
+                          'overscroll-behavior:contain;' +
                           'padding:14px;flex:1;min-height:0;';
 
                         header.appendChild(heading);
@@ -273,6 +316,7 @@ jobs:
                         overlay.appendChild(modal);
                         document.body.appendChild(overlay);
 
+                        // Original admin panel ko move karna
                         content.appendChild(admin);
 
                         admin.style.display = 'block';
@@ -285,17 +329,19 @@ jobs:
 
                         var oldOverflow = '';
 
-                        function openPopup() {
+                        function showPopup() {
                           oldOverflow = document.body.style.overflow;
                           overlay.style.display = 'flex';
                           document.body.style.overflow = 'hidden';
                           updateHeight();
                         }
 
-                        function closePopup() {
+                        function hidePopup() {
                           overlay.style.display = 'none';
                           document.body.style.overflow = oldOverflow;
                         }
+
+                        openPopup = showPopup;
 
                         function updateHeight() {
                           var height = window.innerHeight;
@@ -311,24 +357,25 @@ jobs:
                             Math.max(180, height - 24) + 'px';
                         }
 
-                        close.addEventListener('click', closePopup);
+                        close.addEventListener('click', hidePopup);
 
                         overlay.addEventListener('click', function(e) {
-                          if (e.target === overlay) closePopup();
+                          if (e.target === overlay) {
+                            hidePopup();
+                          }
                         });
 
                         document.addEventListener('keydown', function(e) {
                           if (e.key === 'Escape' &&
                               overlay.style.display === 'flex') {
-                            closePopup();
+                            hidePopup();
                           }
                         });
 
                         content.addEventListener('focusin', function(e) {
                           setTimeout(function() {
-                            var target = e.target;
-                            if (target && target.scrollIntoView) {
-                              target.scrollIntoView({
+                            if (e.target && e.target.scrollIntoView) {
+                              e.target.scrollIntoView({
                                 block: 'nearest',
                                 behavior: 'smooth'
                               });
@@ -340,20 +387,106 @@ jobs:
                           window.visualViewport.addEventListener(
                             'resize', updateHeight
                           );
-                          window.visualViewport.addEventListener(
-                            'scroll', updateHeight
-                          );
                         }
 
                         window.addEventListener('resize', updateHeight);
 
-                        window.toggleAdmin = function() {
-                          if (overlay.style.display === 'flex') {
-                            closePopup();
-                          } else {
-                            openPopup();
+                        window.toggleAdmin = showPopup;
+
+                        // Logout ke baad popup band aur fields clear
+                        var originalLogout = window.adminSignOut;
+
+                        if (typeof originalLogout === 'function') {
+                          window.adminSignOut = async function() {
+                            try {
+                              await originalLogout.apply(this, arguments);
+
+                              var email =
+                                document.getElementById('adminEmail');
+
+                              var password =
+                                document.getElementById('adminPassword');
+
+                              if (email) email.value = '';
+                              if (password) password.value = '';
+
+                              hidePopup();
+
+                              window.scrollTo({
+                                top: 0,
+                                behavior: 'smooth'
+                              });
+
+                            } catch (error) {
+                              console.error('Logout error:', error);
+                              alert('Logout nahi ho saka. Dobara koshish karein.');
+                            }
+                          };
+                        }
+
+                        // Footer ke naam ke paas dono green dots
+                        if (nameNode) {
+                          var originalText = nameNode.nodeValue;
+                          var position =
+                            originalText.indexOf('Kisan Sewa Kendra');
+
+                          var before = originalText.substring(0, position);
+                          var after = originalText.substring(
+                            position + 'Kisan Sewa Kendra'.length
+                          );
+
+                          var wrapper = document.createElement('span');
+
+                          wrapper.style.cssText =
+                            'display:inline-flex;align-items:center;' +
+                            'justify-content:center;gap:8px;';
+
+                          var leftDot = document.createElement('span');
+                          leftDot.textContent = '•';
+
+                          leftDot.style.cssText =
+                            'color:#20a34a;font-size:22px;font-weight:900;';
+
+                          var storeName = document.createElement('span');
+                          storeName.textContent = 'Kisan Sewa Kendra';
+
+                          var rightDot = document.createElement('button');
+                          rightDot.type = 'button';
+                          rightDot.textContent = '•';
+                          rightDot.setAttribute('aria-label', 'Open Admin');
+
+                          rightDot.style.cssText =
+                            'color:#20a34a;font-size:22px;font-weight:900;' +
+                            'border:0;background:transparent;padding:0;' +
+                            'margin:0;line-height:1;cursor:pointer;';
+
+                          rightDot.addEventListener('click', showPopup);
+
+                          wrapper.appendChild(leftDot);
+                          wrapper.appendChild(storeName);
+                          wrapper.appendChild(rightDot);
+
+                          var fragment = document.createDocumentFragment();
+
+                          if (before) {
+                            fragment.appendChild(
+                              document.createTextNode(before)
+                            );
                           }
-                        };
+
+                          fragment.appendChild(wrapper);
+
+                          if (after) {
+                            fragment.appendChild(
+                              document.createTextNode(after)
+                            );
+                          }
+
+                          nameNode.parentNode.replaceChild(
+                            fragment,
+                            nameNode
+                          );
+                        }
 
                       })();
                   """.trimIndent()
@@ -394,94 +527,4 @@ jobs:
 
               override fun onDestroy() {
                   if (::webView.isInitialized) {
-                      webView.stopLoading()
-                      webView.destroy()
-                  }
-
-                  super.onDestroy()
-              }
-          }
-          KOTLIN
-
-      - name: Fix Android settings
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("android-project/app/build.gradle.kts")
-          s = p.read_text()
-
-          s = s.replace("targetSdk = 35", "targetSdk = 34")
-
-          fix = '''
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          '''
-
-          if "targetCompatibility = JavaVersion.VERSION_17" not in s:
-              if "    defaultConfig {" not in s:
-                  raise SystemExit("defaultConfig block not found")
-
-              s = s.replace(
-                  "    defaultConfig {",
-                  fix + "\n    defaultConfig {",
-                  1
-              )
-
-          p.write_text(s)
-          PY
-
-      - name: Set App Name
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          files = list(Path("android-project/app/src/main").rglob("AndroidManifest.xml"))
-
-          if not files:
-              raise SystemExit("AndroidManifest.xml not found")
-
-          p = files[0]
-          s = p.read_text()
-
-          pattern = r'(<application\b[^>]*?)\s+android:label\s*=\s*"[^"]*"'
-
-          if re.search(pattern, s):
-              s = re.sub(
-                  pattern,
-                  r'\1 android:label="Kisan Sewa Kendra"',
-                  s,
-                  count=1
-              )
-          else:
-              s = re.sub(
-                  r'<application\b',
-                  '<application android:label="Kisan Sewa Kendra"',
-                  s,
-                  count=1
-              )
-
-          p.write_text(s)
-          print("App name updated successfully")
-          PY
-
-      - name: Build APK
-        run: |
-          cd android-project
-          gradle assembleDebug --no-daemon --refresh-dependencies
-
-      - name: Rename APK
-        run: |
-          cp android-project/app/build/outputs/apk/debug/app-debug.apk Kisan-Sewa-Kendra.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Kisan-Sewa-Kendra
-          path: Kisan-Sewa-Kendra.apk
+ 
