@@ -30,6 +30,11 @@ jobs:
         run: |
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract project
         run: |
           unzip -q KisanSewaKendra-Android-Project-Logo-Updated.zip -d android-project
@@ -413,7 +418,6 @@ jobs:
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
               }
-
               kotlinOptions {
                   jvmTarget = "17"
               }
@@ -470,7 +474,7 @@ jobs:
       - name: Build APK
         run: |
           cd android-project
-          gradle assembleDebug
+          gradle assembleDebug --no-daemon --refresh-dependencies
 
       - name: Rename APK
         run: |
