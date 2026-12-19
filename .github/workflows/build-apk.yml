@@ -74,7 +74,6 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
 
-                  // Keyboard khulne par screen resize nahi hogi
                   window.setSoftInputMode(
                       WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
                   )
@@ -94,7 +93,6 @@ jobs:
                   webView = WebView(this)
                   webView.setBackgroundColor(Color.WHITE)
 
-                  // Text selection band
                   webView.isLongClickable = false
                   webView.setOnLongClickListener { true }
 
@@ -102,7 +100,6 @@ jobs:
                   webView.isHorizontalScrollBarEnabled = false
                   webView.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
 
-                  // Bottom me 80px extra khaali jagah
                   webView.setPadding(0, 0, 0, 80)
                   webView.clipToPadding = true
 
@@ -111,12 +108,9 @@ jobs:
                   webView.settings.apply {
                       javaScriptEnabled = true
                       domStorageEnabled = true
-
-                      // Zoom band
                       setSupportZoom(false)
                       builtInZoomControls = false
                       displayZoomControls = false
-
                       databaseEnabled = true
                       loadsImagesAutomatically = true
                       useWideViewPort = true
@@ -125,7 +119,6 @@ jobs:
                       setSupportMultipleWindows(false)
                   }
 
-                  // Do ungli se zoom rokna
                   webView.setOnTouchListener { _, event ->
                       if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
                           blockMultiTouch = true
@@ -151,6 +144,7 @@ jobs:
                       ) {
                           super.onPageFinished(view, url)
                           hideAllCategory()
+                          installAdminPopup()
                       }
 
                       override fun shouldOverrideUrlLoading(
@@ -212,6 +206,150 @@ jobs:
                             });
                           }
                         }
+                      })();
+                  """.trimIndent()
+
+                  webView.evaluateJavascript(script, null)
+              }
+
+              private fun installAdminPopup() {
+                  val script = """
+                      (function() {
+                        if (window.__kisanAdminPopupInstalled) return;
+
+                        var admin = document.getElementById('adminBox');
+                        if (!admin) return;
+
+                        window.__kisanAdminPopupInstalled = true;
+
+                        var overlay = document.createElement('div');
+                        overlay.id = 'kisanAdminOverlay';
+
+                        overlay.style.cssText =
+                          'display:none;position:fixed;inset:0;' +
+                          'z-index:2147483000;background:rgba(0,0,0,.65);' +
+                          'padding:12px;align-items:center;justify-content:center;';
+
+                        var modal = document.createElement('div');
+                        modal.style.cssText =
+                          'width:100%;max-width:650px;max-height:90vh;' +
+                          'display:flex;flex-direction:column;background:#fff;' +
+                          'border-radius:16px;overflow:hidden;' +
+                          'box-shadow:0 8px 35px rgba(0,0,0,.3);';
+
+                        var header = document.createElement('div');
+                        header.style.cssText =
+                          'flex-shrink:0;display:flex;align-items:center;' +
+                          'justify-content:space-between;padding:12px 15px;' +
+                          'background:#167a37;color:white;font-weight:800;' +
+                          'font-size:17px;';
+
+                        var heading = document.createElement('span');
+                        heading.textContent = '🌾 Admin Panel';
+
+                        var close = document.createElement('button');
+                        close.type = 'button';
+                        close.textContent = '✕';
+                        close.style.cssText =
+                          'border:0;background:transparent;color:white;' +
+                          'font-size:25px;padding:3px 8px;';
+
+                        var content = document.createElement('div');
+                        content.id = 'kisanAdminPopupContent';
+                        content.style.cssText =
+                          'overflow-y:auto;overflow-x:hidden;' +
+                          '-webkit-overflow-scrolling:touch;' +
+                          'padding:14px;flex:1;min-height:0;';
+
+                        header.appendChild(heading);
+                        header.appendChild(close);
+                        modal.appendChild(header);
+                        modal.appendChild(content);
+                        overlay.appendChild(modal);
+                        document.body.appendChild(overlay);
+
+                        content.appendChild(admin);
+
+                        admin.style.display = 'block';
+                        admin.style.maxWidth = 'none';
+                        admin.style.width = '100%';
+                        admin.style.margin = '0';
+                        admin.style.padding = '0';
+                        admin.style.border = '0';
+                        admin.style.borderRadius = '0';
+
+                        var oldOverflow = '';
+
+                        function openPopup() {
+                          oldOverflow = document.body.style.overflow;
+                          overlay.style.display = 'flex';
+                          document.body.style.overflow = 'hidden';
+                          updateHeight();
+                        }
+
+                        function closePopup() {
+                          overlay.style.display = 'none';
+                          document.body.style.overflow = oldOverflow;
+                        }
+
+                        function updateHeight() {
+                          var height = window.innerHeight;
+
+                          if (window.visualViewport) {
+                            height = Math.min(
+                              height,
+                              window.visualViewport.height
+                            );
+                          }
+
+                          modal.style.maxHeight =
+                            Math.max(180, height - 24) + 'px';
+                        }
+
+                        close.addEventListener('click', closePopup);
+
+                        overlay.addEventListener('click', function(e) {
+                          if (e.target === overlay) closePopup();
+                        });
+
+                        document.addEventListener('keydown', function(e) {
+                          if (e.key === 'Escape' &&
+                              overlay.style.display === 'flex') {
+                            closePopup();
+                          }
+                        });
+
+                        content.addEventListener('focusin', function(e) {
+                          setTimeout(function() {
+                            var target = e.target;
+                            if (target && target.scrollIntoView) {
+                              target.scrollIntoView({
+                                block: 'nearest',
+                                behavior: 'smooth'
+                              });
+                            }
+                          }, 250);
+                        });
+
+                        if (window.visualViewport) {
+                          window.visualViewport.addEventListener(
+                            'resize', updateHeight
+                          );
+                          window.visualViewport.addEventListener(
+                            'scroll', updateHeight
+                          );
+                        }
+
+                        window.addEventListener('resize', updateHeight);
+
+                        window.toggleAdmin = function() {
+                          if (overlay.style.display === 'flex') {
+                            closePopup();
+                          } else {
+                            openPopup();
+                          }
+                        };
+
                       })();
                   """.trimIndent()
 
