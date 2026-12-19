@@ -72,8 +72,9 @@ jobs:
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-
-                  window.statusBarColor = Color.WHITE
+                  window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+                 
+                 window.statusBarColor = Color.WHITE
                   window.navigationBarColor = Color.WHITE
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
